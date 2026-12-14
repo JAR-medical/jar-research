@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>J.A.R. Research</title>
+  <meta name="description" content="Open research by the J.A.R. Medical team and collaborators: computation, AI agents and emergency medicine.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Archivo-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="J.A.R. Research, home">
+        <img class="brand-mark" src="assets/mark.svg" alt="" width="40" height="40">
+        <span class="brand-word" aria-hidden="true"><b>J.A.R.</b><span>Research</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="https://jar-medical.tech/">jar-medical.tech&nbsp;↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="masthead" aria-labelledby="page-title">
+      <div class="wrap">
+        <div class="runner">
+          <span class="label">J.A.R. Medical · Research</span>
+          <span class="label">Open notebook · since 2026</span>
+        </div>
+        <h1 id="page-title">J.A.R. Research</h1>
+        <p class="subline" lang="de">Forschung bei J.A.R. Medical</p>
+        <p class="mission">Open research by the J.A.R. Medical team and collaborators: computation, AI agents and emergency medicine. Each project keeps its methods, results and negative results on its own page.</p>
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-heading">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-num">1.</span>
+          <h2 id="projects-heading">Research projects</h2>
+          <span class="label" id="project-count"></span>
+        </div>
+        <ol class="projects" id="project-list" aria-labelledby="projects-heading"></ol>
+        <p class="list-state" id="project-state" role="status" aria-live="polite">Loading projects…</p>
+        <noscript><p class="list-state">The project list needs JavaScript. Current project: <a href="projects/bb6/">BB(6): a distributed agent swarm</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-num">2.</span>
+          <h2 id="about-heading">About</h2>
+        </div>
+        <div class="about-grid">
+          <div class="prose">
+            <p>J.A.R. Medical is a student project from Gymnasium Neubiberg, working with the UnternehmerTUM Makerspace and LMU Munich on tools for emergency medicine. J.A.R. Research is where the team publishes work that is not a product: experiments, methods and their outcomes.</p>
+            <p>Results are listed with their status. A result marked <em>candidate</em> has not been independently checked; <em>verified</em> means it was checked by a proof assistant or by an outside reviewer; retracted results stay on the page with a note.</p>
+          </div>
+          <dl class="facts">
+            <div><dt>Operated by</dt><dd>J.A.R. Medical</dd></div>
+            <div><dt>Main site</dt><dd><a href="https://jar-medical.tech/">jar-medical.tech</a></dd></div>
+            <div><dt>Contact</dt><dd><a href="mailto:kontakt@jar-medical.tech">kontakt@jar-medical.tech</a></dd></div>
+            <div><dt>Language</dt><dd>English; project pages may add German</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <a class="brand" href="./" aria-label="J.A.R. Research, home">
+        <img class="brand-mark" src="assets/mark.svg" alt="" width="28" height="28">
+        <span class="brand-word" aria-hidden="true"><b>J.A.R.</b><span>Research</span></span>
+      </a>
+      <ul>
+        <li><a href="https://jar-medical.tech/impressum.html">Impressum</a></li>
+        <li><a href="https://jar-medical.tech/datenschutz.html">Datenschutz</a></li>
+        <li><a href="https://jar-medical.tech/">jar-medical.tech</a></li>
+      </ul>
+      <p class="footer-note">© 2026 J.A.R. Medical</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

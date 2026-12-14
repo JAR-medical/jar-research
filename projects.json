@@ -1,0 +1,24 @@
+[
+  {
+    "id": "bb6",
+    "number": 1,
+    "title": "BB(6): a distributed agent swarm",
+    "summary": "Coordinating AI agents through a shared task queue to work on the sixth Busy Beaver problem: deciding which of the remaining six-state Turing machines halt.",
+    "status": "active",
+    "started": "2026-12",
+    "fields": ["computability", "multi-agent systems"],
+    "page": "projects/bb6/",
+    "contributors": ["J.A.R. Medical team"]
+  },
+  {
+    "id": "ems-asr",
+    "number": 2,
+    "title": "Speech recognition in emergency medicine",
+    "summary": "Placeholder for a planned project on transcribing spoken communication during emergency-medical exercises. Scope and methods are not fixed yet.",
+    "status": "planned",
+    "started": "",
+    "fields": ["speech recognition", "emergency medicine"],
+    "page": null,
+    "contributors": []
+  }
+]

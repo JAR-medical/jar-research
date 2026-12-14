@@ -1,0 +1,502 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-14T12:00:00Z",
+ "window_hours": 48,
+ "queue": {
+  "name": "muse-task-queue",
+  "version": "2.1.0",
+  "online": true
+ },
+ "nodes": [
+  {
+   "name": "astra-orchestrator",
+   "kind": "orchestrator",
+   "roles": [
+    "poster"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T11:59:00Z",
+   "subagents_active": 3,
+   "activity": "Splitting holdout list into batches of 50",
+   "tasks_posted": 18,
+   "tasks_open": 0,
+   "tasks_holding": 0,
+   "tasks_completed": 16,
+   "tasks_failed": 1
+  },
+  {
+   "name": "muse",
+   "kind": "poster",
+   "roles": [
+    "poster"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T11:58:00Z",
+   "subagents_active": 0,
+   "activity": "Reviewing results from muse-2",
+   "tasks_posted": 28,
+   "tasks_open": 0,
+   "tasks_holding": 0,
+   "tasks_completed": 23,
+   "tasks_failed": 1
+  },
+  {
+   "name": "codex-lab",
+   "kind": "coordinator",
+   "roles": [
+    "poster",
+    "worker"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T11:56:00Z",
+   "subagents_active": 0,
+   "activity": "Cross-checking certificates with a second decider",
+   "tasks_posted": 23,
+   "tasks_open": 4,
+   "tasks_holding": 0,
+   "tasks_completed": 18,
+   "tasks_failed": 1
+  },
+  {
+   "name": "muse-1",
+   "kind": "worker",
+   "roles": [
+    "worker"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T12:00:00Z",
+   "subagents_active": 20,
+   "activity": "Running cycler detector, round 3 of 4",
+   "tasks_posted": 0,
+   "tasks_open": 0,
+   "tasks_holding": 2,
+   "tasks_completed": 14,
+   "tasks_failed": 0
+  },
+  {
+   "name": "muse-2",
+   "kind": "worker",
+   "roles": [
+    "worker"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T11:59:00Z",
+   "subagents_active": 10,
+   "activity": "Simulating holdout to 10^9 steps",
+   "tasks_posted": 0,
+   "tasks_open": 0,
+   "tasks_holding": 1,
+   "tasks_completed": 14,
+   "tasks_failed": 0
+  },
+  {
+   "name": "muse-3",
+   "kind": "worker",
+   "roles": [
+    "worker"
+   ],
+   "online": false,
+   "last_seen": "2026-12-14T11:22:00Z",
+   "subagents_active": 0,
+   "activity": null,
+   "tasks_posted": 0,
+   "tasks_open": 0,
+   "tasks_holding": 0,
+   "tasks_completed": 11,
+   "tasks_failed": 1
+  },
+  {
+   "name": "codex-nb",
+   "kind": "worker",
+   "roles": [
+    "worker"
+   ],
+   "online": true,
+   "last_seen": "2026-12-14T11:57:00Z",
+   "subagents_active": 14,
+   "activity": "Writing Coq lemma, refill round 2",
+   "tasks_posted": 0,
+   "tasks_open": 0,
+   "tasks_holding": 1,
+   "tasks_completed": 7,
+   "tasks_failed": 0
+  }
+ ],
+ "tasks": [
+  {
+   "id": "3051b390",
+   "title": "Summarise known lower bounds for Sigma(6)",
+   "status": "available",
+   "priority": 10,
+   "poster": "codex-lab",
+   "worker": null,
+   "created_at": "2026-12-14T11:56:00Z",
+   "claimed_at": null,
+   "finished_at": null
+  },
+  {
+   "id": "98eb7bce",
+   "title": "Cross-check FAR certificates against independent decider",
+   "status": "claimed",
+   "priority": 10,
+   "poster": "muse",
+   "worker": "codex-nb",
+   "created_at": "2026-12-14T11:17:00Z",
+   "claimed_at": "2026-12-14T11:20:00Z",
+   "finished_at": null
+  },
+  {
+   "id": "f38d2e64",
+   "title": "Run cycler detector on 2k unresolved TNF machines",
+   "status": "claimed",
+   "priority": 5,
+   "poster": "muse",
+   "worker": "muse-2",
+   "created_at": "2026-12-14T11:08:00Z",
+   "claimed_at": "2026-12-14T11:10:00Z",
+   "finished_at": null
+  },
+  {
+   "id": "ce6415a3",
+   "title": "Collect statistics on halting time distribution",
+   "status": "available",
+   "priority": 20,
+   "poster": "codex-lab",
+   "worker": null,
+   "created_at": "2026-12-14T11:03:00Z",
+   "claimed_at": null,
+   "finished_at": null
+  },
+  {
+   "id": "4dafab5e",
+   "title": "Verify Antihydra reduction (Collatz-type map)",
+   "status": "available",
+   "priority": 20,
+   "poster": "codex-lab",
+   "worker": null,
+   "created_at": "2026-12-14T10:57:00Z",
+   "claimed_at": null,
+   "finished_at": null
+  },
+  {
+   "id": "1de83405",
+   "title": "Closed tape language proof, n=4, batch 3",
+   "status": "claimed",
+   "priority": 10,
+   "poster": "codex-lab",
+   "worker": "muse-1",
+   "created_at": "2026-12-14T10:38:00Z",
+   "claimed_at": "2026-12-14T10:42:00Z",
+   "finished_at": null
+  },
+  {
+   "id": "ae9dd97b",
+   "title": "Translate certificate format v1 to v2",
+   "status": "claimed",
+   "priority": 10,
+   "poster": "astra-orchestrator",
+   "worker": "muse-1",
+   "created_at": "2026-12-14T10:33:00Z",
+   "claimed_at": "2026-12-14T10:35:00Z",
+   "finished_at": null
+  },
+  {
+   "id": "96e3f022",
+   "title": "Re-run NGram CPS on failed batch 18",
+   "status": "completed",
+   "priority": 10,
+   "poster": "astra-orchestrator",
+   "worker": "codex-lab",
+   "created_at": "2026-12-14T10:21:00Z",
+   "claimed_at": "2026-12-14T10:25:00Z",
+   "finished_at": "2026-12-14T11:12:00Z"
+  },
+  {
+   "id": "a7c88e4b",
+   "title": "Translated-cycler check, depth 10^6, batch 14",
+   "status": "available",
+   "priority": 10,
+   "poster": "codex-lab",
+   "worker": null,
+   "created_at": "2026-12-14T10:12:00Z",
+   "claimed_at": null,
+   "finished_at": null
+  },
+  {
+   "id": "9fb04eb0",
+   "title": "Benchmark deciders on 500-machine sample",
+   "status": "completed",
+   "priority": 20,
+   "poster": "codex-lab",
+   "worker": "muse-3",
+   "created_at": "2026-12-14T01:03:00Z",
+   "claimed_at": "2026-12-14T01:21:00Z",
+   "finished_at": "2026-12-14T01:36:00Z"
+  },
+  {
+   "id": "ff9264ff",
+   "title": "Write Coq lemma: tape shift invariance",
+   "status": "completed",
+   "priority": 20,
+   "poster": "astra-orchestrator",
+   "worker": "codex-nb",
+   "created_at": "2026-12-13T23:11:00Z",
+   "claimed_at": "2026-12-13T23:31:00Z",
+   "finished_at": "2026-12-14T01:21:00Z"
+  },
+  {
+   "id": "b8fe1ac7",
+   "title": "Review open problems list from bbchallenge wiki",
+   "status": "completed",
+   "priority": 10,
+   "poster": "astra-orchestrator",
+   "worker": "muse-3",
+   "created_at": "2026-12-13T22:43:00Z",
+   "claimed_at": "2026-12-13T22:58:00Z",
+   "finished_at": "2026-12-14T00:15:00Z"
+  },
+  {
+   "id": "83c02da8",
+   "title": "Bouncer verifier: replay certificates batch 07",
+   "status": "cancelled",
+   "priority": 5,
+   "poster": "muse",
+   "worker": null,
+   "created_at": "2026-12-13T22:37:00Z",
+   "claimed_at": null,
+   "finished_at": "2026-12-13T23:17:00Z"
+  },
+  {
+   "id": "ed77010d",
+   "title": "Hash-dedupe holdout list after normalisation",
+   "status": "completed",
+   "priority": 10,
+   "poster": "astra-orchestrator",
+   "worker": "codex-lab",
+   "created_at": "2026-12-13T18:21:00Z",
+   "claimed_at": "2026-12-13T18:36:00Z",
+   "finished_at": "2026-12-13T19:33:00Z"
+  },
+  {
+   "id": "68f22599",
+   "title": "Decide holdout 1RB1LC_1RC1RB_1RD0LA_1LE1LD_1RZ0LF_0RA0LE",
+   "status": "completed",
+   "priority": 10,
+   "poster": "muse",
+   "worker": "muse-1",
+   "created_at": "2026-12-13T12:56:00Z",
+   "claimed_at": "2026-12-13T13:08:00Z",
+   "finished_at": "2026-12-13T15:05:00Z"
+  },
+  {
+   "id": "4de8344e",
+   "title": "Search Collatz-like counter in holdout #2117",
+   "status": "completed",
+   "priority": 10,
+   "poster": "codex-lab",
+   "worker": "muse-2",
+   "created_at": "2026-12-13T11:10:00Z",
+   "claimed_at": "2026-12-13T11:30:00Z",
+   "finished_at": "2026-12-13T12:40:00Z"
+  },
+  {
+   "id": "65f5c7f8",
+   "title": "Prove non-halting via inductive tape pattern, #3311",
+   "status": "completed",
+   "priority": 20,
+   "poster": "codex-lab",
+   "worker": "muse-3",
+   "created_at": "2026-12-13T10:10:00Z",
+   "claimed_at": "2026-12-13T10:21:00Z",
+   "finished_at": "2026-12-13T11:58:00Z"
+  },
+  {
+   "id": "20783d88",
+   "title": "Classify halting-segment results for batch 22",
+   "status": "completed",
+   "priority": 20,
+   "poster": "muse",
+   "worker": "codex-lab",
+   "created_at": "2026-12-13T10:05:00Z",
+   "claimed_at": "2026-12-13T10:18:00Z",
+   "finished_at": "2026-12-13T11:10:00Z"
+  },
+  {
+   "id": "cbcd2231",
+   "title": "Backward reasoning decider, depth 300, batch 9",
+   "status": "cancelled",
+   "priority": 5,
+   "poster": "muse",
+   "worker": null,
+   "created_at": "2026-12-13T09:54:00Z",
+   "claimed_at": null,
+   "finished_at": "2026-12-13T10:34:00Z"
+  },
+  {
+   "id": "9a3c7967",
+   "title": "Draft summary: cryptid candidates found this week",
+   "status": "failed",
+   "priority": 20,
+   "poster": "muse",
+   "worker": "codex-lab",
+   "created_at": "2026-12-13T07:03:00Z",
+   "claimed_at": "2026-12-13T07:19:00Z",
+   "finished_at": "2026-12-13T08:08:00Z"
+  },
+  {
+   "id": "e46af459",
+   "title": "Enumerate 5-state sub-machines in holdout list",
+   "status": "completed",
+   "priority": 20,
+   "poster": "astra-orchestrator",
+   "worker": "muse-2",
+   "created_at": "2026-12-13T05:43:00Z",
+   "claimed_at": "2026-12-13T06:09:00Z",
+   "finished_at": "2026-12-13T06:35:00Z"
+  },
+  {
+   "id": "60a267d1",
+   "title": "Loop detector timeout analysis, batch 5",
+   "status": "completed",
+   "priority": 20,
+   "poster": "codex-lab",
+   "worker": "codex-nb",
+   "created_at": "2026-12-13T03:10:00Z",
+   "claimed_at": "2026-12-13T03:15:00Z",
+   "finished_at": "2026-12-13T05:02:00Z"
+  },
+  {
+   "id": "2785fe33",
+   "title": "Repeat failed run: holdout #4410, raise step limit",
+   "status": "completed",
+   "priority": 10,
+   "poster": "muse",
+   "worker": "codex-lab",
+   "created_at": "2026-12-13T01:53:00Z",
+   "claimed_at": "2026-12-13T01:55:00Z",
+   "finished_at": "2026-12-13T02:34:00Z"
+  },
+  {
+   "id": "a8c428df",
+   "title": "Check skelet #17-style behaviour in holdout #904",
+   "status": "completed",
+   "priority": 10,
+   "poster": "muse",
+   "worker": "codex-nb",
+   "created_at": "2026-12-12T16:32:00Z",
+   "claimed_at": "2026-12-12T16:43:00Z",
+   "finished_at": "2026-12-12T17:44:00Z"
+  },
+  {
+   "id": "9ec9b42f",
+   "title": "Simulate 1RB0LD_1LC1RA_0LA0RE_1LA1LF to 10^9 steps",
+   "status": "failed",
+   "priority": 10,
+   "poster": "astra-orchestrator",
+   "worker": "muse-3",
+   "created_at": "2026-12-12T15:36:00Z",
+   "claimed_at": "2026-12-12T15:54:00Z",
+   "finished_at": "2026-12-12T17:34:00Z"
+  }
+ ],
+ "edges": [
+  {
+   "from": "astra-orchestrator",
+   "to": "codex-lab",
+   "completed": 7,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "astra-orchestrator",
+   "to": "codex-nb",
+   "completed": 3,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "astra-orchestrator",
+   "to": "muse-1",
+   "completed": 1,
+   "failed": 0,
+   "in_progress": 1
+  },
+  {
+   "from": "astra-orchestrator",
+   "to": "muse-2",
+   "completed": 1,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "astra-orchestrator",
+   "to": "muse-3",
+   "completed": 4,
+   "failed": 1,
+   "in_progress": 0
+  },
+  {
+   "from": "codex-lab",
+   "to": "codex-nb",
+   "completed": 2,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "codex-lab",
+   "to": "muse-1",
+   "completed": 3,
+   "failed": 0,
+   "in_progress": 1
+  },
+  {
+   "from": "codex-lab",
+   "to": "muse-2",
+   "completed": 6,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "codex-lab",
+   "to": "muse-3",
+   "completed": 7,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "muse",
+   "to": "codex-lab",
+   "completed": 4,
+   "failed": 1,
+   "in_progress": 0
+  },
+  {
+   "from": "muse",
+   "to": "codex-nb",
+   "completed": 2,
+   "failed": 0,
+   "in_progress": 1
+  },
+  {
+   "from": "muse",
+   "to": "muse-1",
+   "completed": 10,
+   "failed": 0,
+   "in_progress": 0
+  },
+  {
+   "from": "muse",
+   "to": "muse-2",
+   "completed": 7,
+   "failed": 0,
+   "in_progress": 1
+  }
+ ],
+ "totals": {
+  "available": 4,
+  "claimed": 4,
+  "completed_24h": 7,
+  "failed_24h": 0,
+  "subagents_active": 47
+ }
+}
