@@ -6,7 +6,7 @@ import { $, el, str, arr, obj, toDate, rel, stamp } from "../dom.js";
 const ONLINE_MS = 5 * 60_000;
 export const DELAYED_MS = 3 * 60_000;
 const MAX_SQUARES = 60;
-const PAGE_ROWS = 100;
+const PAGE_ROWS = 15;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STACK_QUERY = window.matchMedia("(max-width: 759px)");
 
@@ -198,7 +198,7 @@ export function createDashboard({ onRetry } = {}) {
   function renderMeta(d) {
     ui.demoBadge.hidden = !state.demo;
     const g = d.generatedAt;
-    ui.updated.textContent = g ? `Updated ${rel(g)} · ${stamp(g)}` : "Update time unknown";
+    ui.updated.textContent = g ? `Updated ${rel(g)} (${stamp(g)})` : "Update time unknown";
     const delayed = !g || Date.now() - g.getTime() > DELAYED_MS;
     ui.delayed.hidden = !delayed;
     ui.delayed.textContent = g ? `Feed delayed: last snapshot ${rel(g)}` : "Feed delayed: no timestamp";
@@ -211,7 +211,7 @@ export function createDashboard({ onRetry } = {}) {
   function edgeText(e) {
     const first = [`${e.completed} done`];
     if (e.failed) first.push(`${e.failed} failed`);
-    return { first: first.join(" · "), run: e.inProgress ? `${e.inProgress} running` : "" };
+    return { first: first.join(", "), run: e.inProgress ? `${e.inProgress} running` : "" };
   }
 
   function subagentGrid(count) {
@@ -252,7 +252,7 @@ export function createDashboard({ onRetry } = {}) {
     if (n.failed) parts.push(`failed ${n.failed}`);
     const stats = el("div", "node-stats");
     parts.forEach((part, i) => {
-      if (i) stats.append(" · ");
+      if (i) stats.append(", ");
       stats.appendChild(el("span", "nowrap", part));
     });
     b.appendChild(stats);
@@ -262,7 +262,7 @@ export function createDashboard({ onRetry } = {}) {
     for (const e of own) {
       const t = edgeText(e);
       const prefix = e.side === "in" ? "to queue: " : "from queue: ";
-      b.appendChild(el("div", "node-edge-stat", prefix + [t.first, t.run].filter(Boolean).join(" · ")));
+      b.appendChild(el("div", "node-edge-stat", prefix + [t.first, t.run].filter(Boolean).join(", ")));
     }
 
     const label = [
@@ -288,8 +288,8 @@ export function createDashboard({ onRetry } = {}) {
     q.appendChild(top);
     q.appendChild(el("div", "node-activity", d.queue.online ? "Online" : "Offline"));
     const stats = [`available ${d.totals.available}`, `in progress ${d.totals.claimed}`];
-    q.appendChild(el("div", "node-stats", stats.join(" · ")));
-    if (d.queue.version) q.appendChild(el("div", "node-stats", `v${d.queue.version}${d.windowHours ? ` · ${d.windowHours} h window` : ""}`));
+    q.appendChild(el("div", "node-stats", stats.join(", ")));
+    if (d.queue.version) q.appendChild(el("div", "node-stats", `v${d.queue.version}${d.windowHours ? `, ${d.windowHours} h window` : ""}`));
     q.setAttribute("role", "img");
     q.setAttribute("aria-label", `Queue ${d.queue.name}, ${d.queue.online ? "online" : "offline"}, ${stats.join(", ")}`);
     return q;
@@ -489,7 +489,7 @@ export function createDashboard({ onRetry } = {}) {
     const list = sel ? d.tasks.filter((t) => t.poster === sel || t.worker === sel) : d.tasks;
     ui.taskNote.textContent = "";
     if (sel) {
-      ui.taskNote.append(`Showing ${list.length} task${list.length === 1 ? "" : "s"} for `, el("strong", null, sel), " · ");
+      ui.taskNote.append(`Showing ${list.length} task${list.length === 1 ? "" : "s"} for `, el("strong", null, sel), ". ");
       const clearBtn = el("button", "btn-text", "Clear filter");
       clearBtn.type = "button";
       clearBtn.addEventListener("click", () => selectNode(null));

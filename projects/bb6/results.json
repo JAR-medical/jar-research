@@ -4,7 +4,7 @@
     "title": "Exact-time carry segment for holdout line 419",
     "kind": "note",
     "status": "candidate",
-    "summary": "A binary-counter carry segment with exact running time 44·2^k − 11 + 8r; does not decide the machine; overlaps public work on the same machine (busy-beaver-explorer PR #398).",
+    "summary": "A binary-counter carry segment with exact running time 44 × 2^k − 11 + 8r; does not decide the machine; overlaps public work on the same machine (busy-beaver-explorer PR #398).",
     "link": null
   }
 ]

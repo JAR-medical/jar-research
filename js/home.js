@@ -82,8 +82,6 @@ async function main() {
     for (const p of projects) list.appendChild(card(p));
     state.textContent = projects.length ? "" : "No projects listed yet.";
     state.hidden = projects.length > 0;
-    const count = $("project-count");
-    if (count) count.textContent = `${projects.length} ${projects.length === 1 ? "entry" : "entries"}`;
   } catch (err) {
     state.hidden = false;
     state.classList.add("is-error");

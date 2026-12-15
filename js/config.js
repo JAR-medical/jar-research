@@ -1,10 +1,10 @@
 // Site configuration. Both Supabase values are public by design: the
 // publishable key only grants what the row-level-security policies of the
-// J.A.R. Corporate project allow. Never put a secret key here.
+// JAR Corporate project allow. Never put a secret key here.
 export const CONFIG = {
   SUPABASE_URL: "https://kocfxyrqajrleihfbevq.supabase.co",
   SUPABASE_KEY: "sb_publishable_cJxJTjEmeBrrjnh9lu7ABA_Ps0wzLYz",
-  // J.A.R. Corporate pages on the main site (accounts live there).
+  // JAR Corporate pages on the main site (accounts live there).
   CORPORATE_REGISTER_URL: "https://jar-medical.tech/corporate/#register",
   CORPORATE_FORGOT_URL: "https://jar-medical.tech/corporate/#forgot",
 };

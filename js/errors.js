@@ -8,12 +8,12 @@ export function errorMessage(error, context) {
   const msg = String(error?.message ?? "");
   const status = Number(error?.status ?? 0);
   if (code === "invalid_credentials" || /invalid login credentials/i.test(msg)) {
-    return "Email or password is wrong. Use your J.A.R. Corporate account.";
+    return "Email or password is wrong. Use your JAR Corporate account.";
   }
   if (code === "email_not_confirmed" || /email not confirmed/i.test(msg)) {
     return "This email address is not confirmed yet. Open the confirmation link from your registration email first.";
   }
-  if (code === "user_banned") return "This account is blocked. Contact the J.A.R. team.";
+  if (code === "user_banned") return "This account is blocked. Contact the JAR team.";
   if (code.startsWith("over_") || status === 429 || /rate limit|limit-reached/i.test(msg)) {
     return "Too many attempts. Wait a minute, then try again.";
   }

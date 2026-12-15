@@ -198,3 +198,58 @@ test("CNAME and .nojekyll are kept", () => {
   assert.equal(readFileSync(join(ROOT, "CNAME"), "utf8").trim(), "research.jar-medical.tech");
   assert.ok(existsSync(join(ROOT, ".nojekyll")));
 });
+
+test("no page, script or data file spells the name with dots (J.A.R.)", () => {
+  const bad = files
+    .filter((f) => /\.(html|js|css|json|md)$/.test(f) && !rel(f).startsWith("vendor/"))
+    .filter((f) => readFileSync(f, "utf8").includes("J.A.R."))
+    .map(rel);
+  assert.deepEqual(bad, []);
+});
+
+test("no middle dot (·) in HTML or own JS UI files", () => {
+  const bad = [...htmlFiles, ...ownJs]
+    .filter((f) => readFileSync(f, "utf8").includes("·"))
+    .map(rel);
+  assert.deepEqual(bad, []);
+});
+
+test("CSS has no background-image grid and no grid variables", () => {
+  for (const f of files.filter((x) => x.endsWith(".css"))) {
+    const css = readFileSync(f, "utf8");
+    assert.doesNotMatch(css, /background(?:-image)?\s*:[^;]*linear-gradient/, `${rel(f)}: gradient background`);
+    assert.doesNotMatch(css, /--grid-/, `${rel(f)}: grid variable`);
+  }
+});
+
+test("Yantramanav is the only web font, and every @font-face file exists", () => {
+  const css = readFileSync(join(ROOT, "css", "site.css"), "utf8");
+  const families = new Set([...css.matchAll(/@font-face\s*\{[^}]*font-family:\s*'([^']+)'/g)].map((m) => m[1]));
+  assert.deepEqual([...families], ["Yantramanav"]);
+  const srcs = [...css.matchAll(/url\('([^']+\.woff2)'\)/g)].map((m) => m[1]);
+  assert.equal(srcs.length, 4);
+  for (const s of srcs) assert.ok(existsSync(join(ROOT, "css", s)), `missing font ${s}`);
+  const fonts = readdirSync(join(ROOT, "assets", "fonts")).filter((n) => n.endsWith(".woff2"));
+  assert.ok(fonts.every((n) => n.startsWith("Yantramanav-")), `unexpected font files: ${fonts}`);
+  assert.doesNotMatch(css, /Archivo|Space Mono/);
+});
+
+test("pages with a table of contents load the chapter axis and link to real sections", () => {
+  for (const p of ["index.html", "projects/bb6/index.html"]) {
+    const html = readFileSync(join(ROOT, p), "utf8");
+    assert.match(html, /<section class="toc" id="contents"/, `${p}: toc`);
+    assert.match(html, /src="[./]*js\/achse\.js"/, `${p}: achse.js`);
+    const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    const targets = [...html.matchAll(/class="toc__link" href="#([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(targets.length >= 2, `${p}: toc entries`);
+    for (const t of targets) assert.ok(ids.has(t), `${p}: toc target #${t}`);
+  }
+});
+
+test("header and footer use the mark and the JAR research wordmark", () => {
+  for (const f of htmlFiles) {
+    const html = readFileSync(f, "utf8");
+    assert.match(html, /class="brand-mark" src="[^"]*assets\/mark\.svg"/, `${rel(f)}: mark`);
+    assert.match(html, /<span class="brand-word" aria-hidden="true">JAR research<\/span>/, `${rel(f)}: wordmark`);
+  }
+});

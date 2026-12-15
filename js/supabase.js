@@ -1,5 +1,5 @@
-// Supabase client for the J.A.R. Corporate project (vendored supabase-js, no CDN).
-// Sessions are per origin: people sign in here with their J.A.R. Corporate account.
+// Supabase client for the JAR Corporate project (vendored supabase-js, no CDN).
+// Sessions are per origin: people sign in here with their JAR Corporate account.
 import { createClient } from "../vendor/supabase/supabase-js.js";
 import { CONFIG } from "./config.js";
 

@@ -102,7 +102,6 @@ async function renderResults() {
     }
     state.hidden = items.length > 0;
     state.textContent = items.length ? "" : "No results yet.";
-    $("results-count").textContent = `${items.length} ${items.length === 1 ? "entry" : "entries"}`;
   } catch (err) {
     state.hidden = false;
     state.classList.add("is-error");
@@ -487,7 +486,7 @@ function fakeAdapter() {
   const iso = (minAgo) => new Date(Date.now() - minAgo * 60_000).toISOString();
   const db = {
     members: [
-      { user_id: "u-1", email: "member.one@example.invalid", full_name: "Demo Member One", organization: "J.A.R. Medical", granted_at: iso(60 * 24 * 6) },
+      { user_id: "u-1", email: "member.one@example.invalid", full_name: "Demo Member One", organization: "JAR medical", granted_at: iso(60 * 24 * 6) },
       { user_id: "u-2", email: "member.two@example.invalid", full_name: "Demo Member Two", organization: "Example University", granted_at: iso(60 * 24 * 2) },
       { user_id: "u-3", email: "no-name@example.invalid", full_name: "", organization: "", granted_at: iso(60 * 5) },
     ],
