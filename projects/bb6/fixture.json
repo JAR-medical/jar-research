@@ -22,7 +22,9 @@
    "tasks_open": 0,
    "tasks_holding": 0,
    "tasks_completed": 16,
-   "tasks_failed": 1
+   "tasks_failed": 1,
+   "tokens_per_minute": null,
+   "tokens_total": null
   },
   {
    "name": "muse",
@@ -38,7 +40,9 @@
    "tasks_open": 0,
    "tasks_holding": 0,
    "tasks_completed": 23,
-   "tasks_failed": 1
+   "tasks_failed": 1,
+   "tokens_per_minute": null,
+   "tokens_total": null
   },
   {
    "name": "codex-lab",
@@ -55,7 +59,9 @@
    "tasks_open": 4,
    "tasks_holding": 0,
    "tasks_completed": 18,
-   "tasks_failed": 1
+   "tasks_failed": 1,
+   "tokens_per_minute": 41700,
+   "tokens_total": 6120000
   },
   {
    "name": "muse-1",
@@ -71,7 +77,9 @@
    "tasks_open": 0,
    "tasks_holding": 2,
    "tasks_completed": 14,
-   "tasks_failed": 0
+   "tasks_failed": 0,
+   "tokens_per_minute": 182400,
+   "tokens_total": 41250000
   },
   {
    "name": "muse-2",
@@ -87,7 +95,9 @@
    "tasks_open": 0,
    "tasks_holding": 1,
    "tasks_completed": 14,
-   "tasks_failed": 0
+   "tasks_failed": 0,
+   "tokens_per_minute": 96300,
+   "tokens_total": 18730000
   },
   {
    "name": "muse-3",
@@ -103,7 +113,9 @@
    "tasks_open": 0,
    "tasks_holding": 0,
    "tasks_completed": 11,
-   "tasks_failed": 1
+   "tasks_failed": 1,
+   "tokens_per_minute": null,
+   "tokens_total": 9840000
   },
   {
    "name": "codex-nb",
@@ -119,7 +131,9 @@
    "tasks_open": 0,
    "tasks_holding": 1,
    "tasks_completed": 7,
-   "tasks_failed": 0
+   "tasks_failed": 0,
+   "tokens_per_minute": null,
+   "tokens_total": null
   }
  ],
  "tasks": [
@@ -497,6 +511,9 @@
   "claimed": 4,
   "completed_24h": 7,
   "failed_24h": 0,
-  "subagents_active": 47
+  "subagents_active": 47,
+  "tokens_per_minute": 320400,
+  "tokens_total": 75940000,
+  "token_reporters": 3
  }
 }

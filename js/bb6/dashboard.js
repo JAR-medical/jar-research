@@ -1,7 +1,8 @@
 // BB(6) live dashboard: normalises an untrusted snapshot and renders the totals
-// strip, the flow chart (posters → queue → workers) and the task table.
+// strip, the token burner, the flow chart (posters → queue → workers) and the task table.
 // Ported from the BB6 prototype. All snapshot text is written with textContent.
 import { $, el, str, arr, obj, toDate, rel, stamp } from "../dom.js";
+import { renderBurner } from "./burner.js";
 
 const ONLINE_MS = 5 * 60_000;
 export const DELAYED_MS = 3 * 60_000;
@@ -12,6 +13,8 @@ const STACK_QUERY = window.matchMedia("(max-width: 759px)");
 
 const num = (v) => (v !== null && v !== "" && Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0);
 const exact = (d) => (d ? stamp(d) : "unknown");
+/** Non-negative integer, or null when the field is absent or not a number (older snapshots). */
+const maybeCount = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : null);
 
 function svgEl(tag, attrs) {
   const n = document.createElementNS(SVG_NS, tag);
@@ -54,6 +57,8 @@ export function normalise(raw) {
       holding: num(o.tasks_holding),
       completed: num(o.tasks_completed),
       failed: num(o.tasks_failed),
+      tokensPerMinute: maybeCount(o.tokens_per_minute),
+      tokensTotal: maybeCount(o.tokens_total),
     });
   }
   const tasks = arr(d.tasks).map((t) => {
@@ -92,6 +97,9 @@ export function normalise(raw) {
       completed_24h: num(tot.completed_24h),
       failed_24h: num(tot.failed_24h),
       subagents_active: "subagents_active" in tot ? num(tot.subagents_active) : nodes.reduce((s, n) => s + n.subagents, 0),
+      tokens_per_minute: maybeCount(tot.tokens_per_minute),
+      tokens_total: maybeCount(tot.tokens_total),
+      token_reporters: maybeCount(tot.token_reporters),
     },
   };
 }
@@ -182,6 +190,8 @@ export function createDashboard({ onRetry } = {}) {
     stateText: $("dash-state-text"),
     retry: $("retry"),
     flowFigure: $("flow-figure"),
+    burnerFigure: $("burner-figure"),
+    burner: $("burner"),
     stage: $("flow"),
     svg: $("flow-edges"),
     colPosters: $("col-posters"),
@@ -541,7 +551,9 @@ export function createDashboard({ onRetry } = {}) {
     const d = state.data;
     if (!d) return;
     ui.flowFigure.hidden = false;
+    ui.burnerFigure.hidden = false;
     renderMeta(d);
+    renderBurner(ui.burner, d);
     renderFlow(d);
     renderTasks(d);
   }
@@ -568,6 +580,7 @@ export function createDashboard({ onRetry } = {}) {
       showState(kind, text, retry);
       if (!state.data) {
         ui.flowFigure.hidden = true;
+        ui.burnerFigure.hidden = true;
         clearChildren(ui.taskBody);
         ui.taskNote.textContent = "";
         ui.taskEmpty.hidden = true;
@@ -584,6 +597,7 @@ export function createDashboard({ onRetry } = {}) {
       state.model = null;
       state.selected = null;
       ui.flowFigure.hidden = true;
+      ui.burnerFigure.hidden = true;
       clearChildren(ui.taskBody);
       ui.taskNote.textContent = "";
       for (const dd of ui.totals.querySelectorAll("dd[data-k]")) dd.textContent = "–";

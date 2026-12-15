@@ -345,3 +345,69 @@ test("new Fahrzeugcheck files have no middle dot, no J.A.R. and no repo link", (
     assert.doesNotMatch(src, /github\.com/i, `${f}: the source repo is private; do not link it`);
   }
 });
+
+/* ---------- BB(6) token burner ---------- */
+
+test("the token burner module exists and is wired from the dashboard", () => {
+  assert.ok(existsSync(join(ROOT, "js/bb6/burner.js")), "js/bb6/burner.js missing");
+  const burner = read("js/bb6/burner.js");
+  assert.match(burner, /export function renderBurner\(container, snapshot\)/);
+  assert.match(burner, /export function formatTokens\(/);
+  assert.match(burner, /setAttribute\("aria-label"/, "the burner SVG states the rate in its aria-label");
+  const dash = read("js/bb6/dashboard.js");
+  assert.match(dash, /import \{ renderBurner \} from "\.\/burner\.js";/);
+  assert.match(dash, /renderBurner\(ui\.burner, d\)/);
+  const html = read("projects/bb6/index.html");
+  const dashSection = html.slice(html.indexOf('id="dash"'), html.indexOf('id="admin"'));
+  const iTotals = dashSection.indexOf('id="totals"');
+  const iBurner = dashSection.indexOf('id="burner-figure"');
+  const iFlow = dashSection.indexOf('id="flow-figure"');
+  assert.ok(iTotals > 0 && iBurner > iTotals && iFlow > iBurner, "burner sits between the totals and the flow figure");
+  assert.match(dashSection, /<div class="burner-stage" id="burner"><\/div>/);
+  const css = read("css/site.css");
+  assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*\.b-flicker/, "burner animation only without reduced motion");
+});
+
+test("every Fig. N reference matches a figcaption, numbered in order", () => {
+  for (const f of htmlFiles) {
+    const html = readFileSync(f, "utf8");
+    const caps = [...html.matchAll(/<figcaption[^>]*>\s*<span class="fig-no">Fig\. (\d+)<\/span>/g)].map((m) => Number(m[1]));
+    caps.forEach((n, i) => assert.equal(n, i + 1, `${rel(f)}: figure ${i + 1} is labelled Fig. ${n}`));
+    const refs = [...html.matchAll(/Fig\. (\d+)/g)].map((m) => Number(m[1]));
+    for (const n of refs) assert.ok(caps.includes(n), `${rel(f)}: "Fig. ${n}" has no figcaption`);
+    for (const m of html.matchAll(/aria-labelledby="(fig\d+-cap)"/g)) {
+      assert.match(html, new RegExp(`id="${m[1]}"`), `${rel(f)}: ${m[1]} missing`);
+    }
+  }
+  const bb6 = read("projects/bb6/index.html");
+  assert.match(bb6, /id="fig1-cap"><span class="fig-no">Fig\. 1<\/span><span><span class="burner-state"[^>]*><\/span>Token burner/);
+  assert.match(bb6, /id="fig2-cap"><span class="fig-no">Fig\. 2<\/span><span>Live task flow/);
+  assert.match(bb6, /Your node shows up in Fig\. 2 /);
+});
+
+test("formatTokens and the token stats handle rates and old snapshots", async () => {
+  const { formatTokens, heatFor, tokenStats } = await import("../js/bb6/burner.js");
+  const cases = [[0, "0"], [950, "950"], [1200, "1.2k"], [340000, "340k"], [1400000, "1.4M"],
+    [999950, "1M"], [12345, "12k"], [-5, "0"], [NaN, "0"], [null, "0"], [2.5e9, "2.5B"]];
+  for (const [n, want] of cases) assert.equal(formatTokens(n), want, `formatTokens(${n})`);
+  assert.equal(heatFor(0), 0);
+  assert.ok(heatFor(1000) > 0 && heatFor(1000) < 0.25, "1k is a tiny flame");
+  assert.equal(heatFor(5e6), 1);
+  assert.ok(heatFor(1e5) < heatFor(3e5));
+  const old = tokenStats({ totals: { available: 1 }, nodes: [{ name: "a" }, { name: "b" }] });
+  assert.equal(old.lit, false);
+  assert.equal(old.heat, 0);
+  assert.equal(old.reporters, 0);
+  assert.equal(old.agentCount, 2);
+  const fixture = readJson("projects/bb6/fixture.json");
+  const s = tokenStats(fixture);
+  assert.equal(s.lit, true);
+  assert.equal(s.reporters, fixture.totals.token_reporters);
+  assert.ok(s.reporters >= 1 && s.reporters < fixture.nodes.length, "fixture: some but not all nodes report");
+  assert.equal(s.rate, fixture.totals.tokens_per_minute);
+  assert.deepEqual(s.agents.map((a) => a.rate), [...s.agents.map((a) => a.rate)].sort((x, y) => y - x), "sorted desc");
+  assert.equal(s.agents.length, s.reporters);
+  // Totals missing but nodes report: fall back to the node sums.
+  const partial = tokenStats({ nodes: [{ name: "x", tokens_per_minute: 1000, tokens_total: 5000 }, { name: "y", tokens_per_minute: null }] });
+  assert.deepEqual([partial.lit, partial.reporters, partial.rate, partial.total], [true, 1, 1000, 5000]);
+});
