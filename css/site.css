@@ -240,25 +240,8 @@ code {
 .abstract p + h3 { margin-top: 1rem; }
 
 /* figures */
-.figure { margin: 1.25rem 0 0; }
-.figure-frame { border: 1px solid var(--ink); background: var(--sheet); padding: clamp(0.75rem, 2vw, 1.25rem); }
 .figcap { display: flex; gap: 0.6rem; margin-top: 0.6rem; font-size: 0.92rem; color: var(--ink-soft); max-width: var(--text); }
 .figcap .fig-no { flex: none; font-weight: 700; color: var(--ink); }
-.arch-svg { width: 100%; height: auto; }
-.arch-v { display: none; max-width: 360px; margin-inline: auto; }
-.arch text { font-family: var(--font-sans); }
-.arch .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
-.arch .box-q { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
-.arch .t { font-size: 16px; font-weight: 500; fill: var(--ink); }
-.arch .s { font-size: 12.5px; fill: var(--ink-faint); }
-.arch .lbl { font-size: 12.5px; fill: var(--ink); }
-.arch .col { font-size: 12.5px; font-weight: 500; fill: var(--ink-faint); }
-.arch .fwd { stroke: var(--ink); stroke-width: 1.4; fill: none; }
-.arch .back { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
-.arch .sq { fill: var(--ink); }
-.arch .sq-c { fill: var(--accent); }
-.arch .lbl-a { font-size: 12.5px; fill: var(--accent); }
-.arch .net { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 4; }
 
 /* ---------- forms & buttons ---------- */
 .btn {
@@ -484,9 +467,6 @@ code {
   .project-side { grid-column: 2; }
   .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .facts div { grid-template-columns: 6.5rem minmax(0, 1fr); }
-
-  .arch-h { display: none; }
-  .arch-v { display: block; }
 
   .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .totals > div { border-left: 0; border-top: 1px solid var(--line); }
