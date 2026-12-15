@@ -3,6 +3,7 @@
 // Ported from the BB6 prototype. All snapshot text is written with textContent.
 import { $, el, str, arr, obj, toDate, rel, stamp } from "../dom.js";
 import { renderBurner } from "./burner.js";
+import { queueUrl, fillQueueUrl } from "./queue-url.js";
 
 const ONLINE_MS = 5 * 60_000;
 export const DELAYED_MS = 3 * 60_000;
@@ -87,7 +88,7 @@ export function normalise(raw) {
   return {
     generatedAt: toDate(d.generated_at),
     windowHours: num(d.window_hours) || null,
-    queue: { name: str(q.name).trim().slice(0, 80) || "queue", version: str(q.version).trim().slice(0, 24), online: q.online === true },
+    queue: { name: str(q.name).trim().slice(0, 80) || "queue", version: str(q.version).trim().slice(0, 24), online: q.online === true, url: queueUrl(q.url) },
     nodes,
     tasks,
     edges,
@@ -553,6 +554,7 @@ export function createDashboard({ onRetry } = {}) {
     ui.flowFigure.hidden = false;
     ui.burnerFigure.hidden = false;
     renderMeta(d);
+    fillQueueUrl(d.queue.url);
     renderBurner(ui.burner, d);
     renderFlow(d);
     renderTasks(d);
@@ -593,6 +595,7 @@ export function createDashboard({ onRetry } = {}) {
       render();
     },
     clearData() {
+      fillQueueUrl("");
       state.data = null;
       state.model = null;
       state.selected = null;

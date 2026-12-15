@@ -3,6 +3,7 @@
  "generated_at": "2026-12-14T12:00:00Z",
  "window_hours": 48,
  "queue": {
+  "url": "http://muse-task-queue.example.test:8765",
   "name": "muse-task-queue",
   "version": "2.1.0",
   "online": true

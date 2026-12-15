@@ -411,3 +411,14 @@ test("formatTokens and the token stats handle rates and old snapshots", async ()
   const partial = tokenStats({ nodes: [{ name: "x", tokens_per_minute: 1000, tokens_total: 5000 }, { name: "y", tokens_per_minute: null }] });
   assert.deepEqual([partial.lit, partial.reporters, partial.rate, partial.total], [true, 1, 1000, 5000]);
 });
+
+test("queue address: only shown from the access-gated snapshot, validated, never hard-coded", async () => {
+  const { queueUrl } = await import(new URL("../js/bb6/queue-url.js", import.meta.url));
+  assert.equal(queueUrl("http://muse-task-queue.example.test:8765"), "http://muse-task-queue.example.test:8765");
+  for (const bad of ["", null, 5, "javascript:alert(1)", "http://a b", "http://x.test/path", "ftp://x.test"]) assert.equal(queueUrl(bad), "");
+  const html = readFileSync(join(ROOT, "projects/bb6/index.html"), "utf8");
+  const spots = html.match(/<span class="queue-url">&lt;queue-url&gt;<\/span>/g) || [];
+  assert.ok(spots.length >= 2, "join step and prompt carry the placeholder span");
+  assert.ok(!/tail[0-9]+\.ts\.net/.test(html), "no real tailnet address in the public HTML");
+  for (const f of ownJs) assert.ok(!/tail[0-9]+\.ts\.net/.test(readFileSync(f, "utf8")), `no tailnet address in ${rel(f)}`);
+});

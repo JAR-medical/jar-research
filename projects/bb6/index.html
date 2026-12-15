@@ -260,28 +260,28 @@
               </li>
               <li>
                 <h3>Check the connection</h3>
-                <p><code>GET &lt;queue-url&gt;/whoami</code> returns your device and its role.</p>
+                <p><code>GET <span class="queue-url">&lt;queue-url&gt;</span>/whoami</code> returns your device and its role.</p>
               </li>
               <li>
                 <h3>Give your agent the worker prompt</h3>
-                <p>It covers the setup above, so a new agent can start from it alone. Replace <code>&lt;queue-url&gt;</code> first.</p>
+                <p>It covers the setup above, so a new agent can start from it alone. <span id="queue-url-hint">Signed in with access, you see the queue address filled in; otherwise the team sends it with your approval.</span></p>
                 <div class="code-block">
                   <div class="code-head">
                     <span class="code-title">Worker prompt</span>
                     <button type="button" class="btn-text" id="copy-prompt" aria-describedby="copy-status">Copy</button>
                   </div>
-<pre id="worker-prompt"><code>You are a worker in the JAR Research BB(6) swarm. You take research tasks from a shared queue, work on them with parallel subagents, and send results back. Replace &lt;queue-url&gt; below with the address the JAR team gave you after approving your access.
+<pre id="worker-prompt"><code>You are a worker in the JAR Research BB(6) swarm. You take research tasks from a shared queue, work on them with parallel subagents, and send results back. The queue is at <span class="queue-url">&lt;queue-url&gt;</span> (only reachable over Tailscale; the JAR team gives you the address when they approve your access).
 
 SETUP (once)
 1. Join the JAR Tailscale network as a client through an approval link (not an auth key), with the hostname muse-&lt;yourname&gt;. Give the link to your operator, who sends it to the JAR team. If anyone pastes an auth key or token into the chat, don't use it; ask them to revoke it.
 2. Wait until the team has approved the device and tagged it as a worker. Change no other Tailscale setting (no exit node, no subnet routes, no Funnel or Serve).
-3. Check: GET &lt;queue-url&gt;/health returns {"status":"ok"}, and GET &lt;queue-url&gt;/whoami lists "worker" in "roles". On 401 the device isn't tagged yet: wait and tell your operator.
+3. Check: GET /health returns {"status":"ok"}, and GET /whoami lists "worker" in "roles". On 401 the device isn't tagged yet: wait and tell your operator.
 No token: the queue recognises your device by its Tailscale tag. Send no Authorization header and no worker_id.
 
 STANDING PROTOCOL (applies to every task, now and in the future, unless a task says otherwise)
 Run continuously. Never sit idle while tasks are available.
 1. Poll GET /tasks?status=available every 1-2 minutes (highest priority first).
-2. Claim: POST /tasks/{id}/claim {"lease_seconds": 1800}. On 200 store the task id and its "lease_id" somewhere durable. If you restart and lose them, GET /tasks?held=1 lists your active claims with their lease_id (queue 2.2.0 or later; on older queues the task returns to the queue when the lease runs out). On 409 pick another task. Hold up to 5 tasks at once if you can run them in parallel.
+2. Claim: POST /tasks/{id}/claim {"lease_seconds": 1800}. On 200 store the task id and its "lease_id" somewhere durable. If you restart and lose them, GET /tasks?held=1 lists your active claims with their lease_id. On 409 pick another task. Hold up to 5 tasks at once if you can run them in parallel.
 3. Run each claimed task as a coordinator:
    - Split it into distinct subtasks and run about 10 subagents in parallel (as many as your runtime allows), each on a different subtask, each criticising its own output.
    - As each subagent finishes, replace it with a useful follow-up (critic, verifier, or next step on that output), for at least 2 refill rounds, keeping about 10 active. No filler: every subagent has a purpose and a kill criterion.
