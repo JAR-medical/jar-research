@@ -11,8 +11,19 @@
     "contributors": ["JAR medical team"]
   },
   {
-    "id": "ems-asr",
+    "id": "fahrzeugcheck",
     "number": 2,
+    "title": "Fahrzeugcheck: material control for emergency vehicles",
+    "summary": "A prototype for aid organisations to track the material on an emergency vehicle: compartments, lots and expiry dates, alerts, check rounds and an audited booking history.",
+    "status": "active",
+    "started": "2026-12",
+    "fields": ["emergency logistics", "humanitarian aid"],
+    "page": "projects/fahrzeugcheck/",
+    "contributors": ["JAR medical team"]
+  },
+  {
+    "id": "ems-asr",
+    "number": 3,
     "title": "Speech recognition in emergency medicine",
     "summary": "Placeholder for a planned project on transcribing spoken communication during emergency-medical exercises. Scope and methods are not fixed yet.",
     "status": "planned",

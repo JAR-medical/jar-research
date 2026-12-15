@@ -19,8 +19,11 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = walk(ROOT);
 const rel = (p) => relative(ROOT, p).split(sep).join("/");
+// projects/fahrzeugcheck/app/ is the built Fahrzeugcheck bundle (its own German UI, minified);
+// the site's style rules don't apply to it. It has its own checks in the Fahrzeugcheck test.
+const BUILT_APP = "projects/fahrzeugcheck/app/";
+const files = walk(ROOT).filter((f) => !rel(f).startsWith(BUILT_APP));
 const htmlFiles = files.filter((f) => f.endsWith(".html"));
 const ownJs = files.filter((f) => f.endsWith(".js") && !rel(f).startsWith("vendor/"));
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
@@ -38,10 +41,14 @@ function resolveLocal(url, fromFile) {
 
 test("every .html page exists where expected", () => {
   const names = htmlFiles.map(rel).sort();
-  for (const must of ["index.html", "projects/bb6/index.html", "404.html"]) {
+  for (const must of ["index.html", "projects/bb6/index.html", "projects/fahrzeugcheck/index.html", "404.html"]) {
     assert.ok(names.includes(must), `missing ${must}`);
   }
 });
+
+// The Fahrzeugcheck app is a separate static bundle that is copied into this
+// folder later; until then its link on the project page is expected to 404.
+const PENDING_TARGETS = new Set();
 
 test("every internal href/src in every .html resolves to a file", () => {
   const missing = [];
@@ -53,7 +60,7 @@ test("every internal href/src in every .html resolves to a file", () => {
       const target = resolveLocal(url, f);
       if (!target) continue;
       checked++;
-      if (!existsSync(target)) missing.push(`${rel(f)} → ${url}`);
+      if (!existsSync(target) && !PENDING_TARGETS.has(rel(target))) missing.push(`${rel(f)} → ${url}`);
     }
   }
   assert.ok(checked > 10, `only ${checked} internal links found; the scan is probably broken`);
@@ -118,10 +125,13 @@ test("projects.json matches the project shape", () => {
       assert.ok(target && existsSync(target), `${where}: page ${p.page} does not exist`);
     }
   }
-  const bb6 = list.find((p) => p.id === "bb6");
-  assert.ok(bb6, "bb6 entry present");
-  assert.equal(bb6.number, 1);
-  assert.equal(bb6.page, "projects/bb6/");
+  assert.deepEqual(list.map((p) => [p.number, p.id]), [[1, "bb6"], [2, "fahrzeugcheck"], [3, "ems-asr"]]);
+  const byId = Object.fromEntries(list.map((p) => [p.id, p]));
+  assert.equal(byId.bb6.page, "projects/bb6/");
+  assert.equal(byId.fahrzeugcheck.page, "projects/fahrzeugcheck/");
+  assert.equal(byId.fahrzeugcheck.status, "active");
+  assert.equal(byId.fahrzeugcheck.started, "2026-12");
+  assert.equal(byId["ems-asr"].page, null);
 });
 
 test("results.json matches the result shape", () => {
@@ -235,7 +245,7 @@ test("Yantramanav is the only web font, and every @font-face file exists", () =>
 });
 
 test("pages with a table of contents load the chapter axis and link to real sections", () => {
-  for (const p of ["index.html", "projects/bb6/index.html"]) {
+  for (const p of ["index.html", "projects/bb6/index.html", "projects/fahrzeugcheck/index.html"]) {
     const html = readFileSync(join(ROOT, p), "utf8");
     assert.match(html, /<section class="toc" id="contents"/, `${p}: toc`);
     assert.match(html, /src="[./]*js\/achse\.js"/, `${p}: achse.js`);
@@ -251,5 +261,87 @@ test("header and footer use the mark and the JAR research wordmark", () => {
     const html = readFileSync(f, "utf8");
     assert.match(html, /class="brand-mark" src="[^"]*assets\/mark\.svg"/, `${rel(f)}: mark`);
     assert.match(html, /<span class="brand-word" aria-hidden="true">JAR research<\/span>/, `${rel(f)}: wordmark`);
+  }
+});
+
+/* ---------- shared access gate and the Fahrzeugcheck page ---------- */
+
+const PROJECT_PAGES = {
+  bb6: { html: "projects/bb6/index.html", js: "js/bb6/page.js" },
+  fahrzeugcheck: { html: "projects/fahrzeugcheck/index.html", js: "js/fahrzeugcheck/page.js" },
+};
+const read = (p) => readFileSync(join(ROOT, p), "utf8");
+const idsOf = (html) => new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+
+test("the Fahrzeugcheck page loads its module and the chapter axis", () => {
+  const html = read(PROJECT_PAGES.fahrzeugcheck.html);
+  assert.match(html, /<script type="module" src="\.\.\/\.\.\/js\/fahrzeugcheck\/page\.js"><\/script>/);
+  assert.match(html, /<script type="module" src="\.\.\/\.\.\/js\/achse\.js"><\/script>/);
+  assert.match(html, /<h1>Fahrzeugcheck: material control for emergency vehicles<\/h1>/);
+  assert.match(html, /Project 02/);
+  const targets = [...html.matchAll(/class="toc__link" href="#([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(targets, ["abstract", "zugang", "how", "privacy", "status"]);
+});
+
+test("the #zugang section holds sign-in, request, open-app and admin UI", () => {
+  const html = read(PROJECT_PAGES.fahrzeugcheck.html);
+  const start = html.indexOf('<section class="section" id="zugang"');
+  assert.ok(start > 0, "section#zugang missing");
+  const end = html.indexOf('<section class="section"', start + 1);
+  const zugang = html.slice(start, end > 0 ? end : undefined);
+  for (const id of ["signin", "signin-form", "request", "request-form", "open-app", "admin"]) {
+    assert.match(zugang, new RegExp(`id="${id}"`), `#zugang must contain #${id}`);
+  }
+  assert.match(zugang, /<a class="btn[^"]*" id="open-app-link" href="app\/">Open Fahrzeugcheck/);
+  assert.match(zugang, /in German/);
+  assert.match(zugang, /href="https:\/\/jar-medical\.tech\/corporate\/#register"/);
+  assert.match(zugang, /href="https:\/\/jar-medical\.tech\/corporate\/#forgot"/);
+  const appHtml = readFileSync(join(ROOT, "projects/fahrzeugcheck/app/index.html"), "utf8");
+  const assets = [...appHtml.matchAll(/(?:src|href)="\/projects\/fahrzeugcheck\/app\/([^"]+)"/g)].map(m => m[1]);
+  assert.ok(assets.length >= 2, "app bundle references its built assets");
+  for (const a of assets) {
+    assert.ok(existsSync(join(ROOT, "projects/fahrzeugcheck/app", a)), `app asset exists: ${a}`);
+    assert.ok(!readFileSync(join(ROOT, "projects/fahrzeugcheck/app", a), "utf8").includes("sb_secret"), `no secret key in ${a}`);
+  }
+});
+
+test("both project pages use the shared access gate with their own project id", () => {
+  for (const [id, { js }] of Object.entries(PROJECT_PAGES)) {
+    const src = read(js);
+    assert.match(src, /import \{ createAccessGate \} from "\.\.\/access\/gate\.js";/, `${js}: imports the gate`);
+    assert.match(src, new RegExp(`const PROJECT = "${id}";`), `${js}: project id`);
+    assert.match(src, /createAccessGate\(\{\s*project: PROJECT,/, `${js}: passes the project id`);
+    assert.doesNotMatch(src, /research_has_access|research_request_access|signInWithPassword/, `${js}: access logic belongs in js/access/`);
+  }
+  for (const f of ["js/access/gate.js", "js/access/adapters.js", "js/access/admin.js"]) {
+    assert.doesNotMatch(read(f), /["']bb6["']|["']fahrzeugcheck["']/, `${f} must not hard-code a project`);
+  }
+  assert.ok(!existsSync(join(ROOT, "js/bb6/admin.js")), "js/bb6/admin.js moved to js/access/admin.js");
+  const gate = read("js/access/gate.js");
+  for (const rpc of ["research_has_access", "research_request_access"]) {
+    assert.match(gate, new RegExp(`rpc\\("${rpc}", \\{ p_project: project`), `gate.js: ${rpc} uses the project id`);
+  }
+  const adapters = read("js/access/adapters.js");
+  assert.match(adapters, /research_admin_overview", \{ p_project: project \}/);
+  assert.match(adapters, /research_revoke_access", \{ p_user_id: userId, p_project: project \}/);
+});
+
+test("both project pages provide every element id the gate and admin panel look up", () => {
+  const needed = ["js/access/gate.js", "js/access/admin.js"]
+    .flatMap((f) => [...read(f).matchAll(/\$\("([a-z-]+)"\)/g)].map((m) => m[1]));
+  assert.ok(needed.length > 20, `only ${needed.length} ids found; the scan is probably broken`);
+  for (const { html } of Object.values(PROJECT_PAGES)) {
+    const ids = idsOf(read(html));
+    const missing = needed.filter((id) => !ids.has(id));
+    assert.deepEqual(missing, [], `${html} lacks gate ids`);
+  }
+});
+
+test("new Fahrzeugcheck files have no middle dot, no J.A.R. and no repo link", () => {
+  for (const f of ["projects/fahrzeugcheck/index.html", "js/fahrzeugcheck/page.js", "js/access/gate.js", "js/access/adapters.js", "js/access/admin.js"]) {
+    const src = read(f);
+    assert.ok(!src.includes("·"), `${f}: middle dot`);
+    assert.ok(!src.includes("J.A.R."), `${f}: J.A.R.`);
+    assert.doesNotMatch(src, /github\.com/i, `${f}: the source repo is private; do not link it`);
   }
 });

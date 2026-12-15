@@ -1,5 +1,7 @@
-// Access-management panel for admins. Works against an adapter so the same UI
-// runs on Supabase RPCs or, in local demo mode, on fake in-memory data:
+// Access-management panel for admins, shared by every project page. Works
+// against an adapter so the same UI runs on Supabase RPCs (see
+// supabaseAdminAdapter in adapters.js) or, in local demo mode, on fake
+// in-memory data:
 //   adapter.overview()              → { members: [...], requests: [...] }
 //   adapter.decide(requestId, "approved" | "rejected")
 //   adapter.revoke(userId)

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fahrzeugcheck: material control for emergency vehicles | JAR Research</title>
+  <meta name="description" content="A prototype for aid organisations to track the material on an emergency vehicle: compartments, lots, expiry dates and checks.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/Yantramanav-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../" aria-label="JAR Research, home">
+        <img class="brand-mark" src="../../assets/mark.svg" alt="" width="40" height="40">
+        <span class="brand-word" aria-hidden="true">JAR research</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../#projects">Projects</a></li>
+          <li><a href="../../#about">About</a></li>
+          <li><a href="https://jar-medical.tech/">jar-medical.tech&nbsp;↗</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="article-head">
+        <div class="wrap">
+          <p class="crumbs"><a href="../../#projects">Research projects</a> / Project 02</p>
+          <h1>Fahrzeugcheck: material control for emergency vehicles</h1>
+          <p class="dek">A prototype for aid organisations to know what is on a vehicle, where it is stored and when it expires.</p>
+          <p class="metaline">
+            <span>Status <b class="status status-active">active</b></span>
+            <span>Started <b>Dec 2026</b></span>
+            <span>Contributors <b>JAR medical team</b></span>
+            <span>Last update <b><time datetime="2026-12-15">2026-12-15</time></b></span>
+          </p>
+        </div>
+      </header>
+
+      <section class="toc" id="contents" aria-labelledby="toc-h">
+        <div class="wrap">
+          <h2 class="toc__t" id="toc-h">Contents</h2>
+          <ol class="toc__list">
+            <li class="toc__item"><a class="toc__link" href="#abstract"><span class="toc__num">01</span><span><span class="toc__name">Abstract</span><span class="toc__what">The problem and the approach.</span></span><span class="toc__arrow" aria-hidden="true">↓</span></a></li>
+            <li class="toc__item"><a class="toc__link" href="#zugang"><span class="toc__num">02</span><span><span class="toc__name">Open the tool</span><span class="toc__what">Sign in, request access, open the app.</span></span><span class="toc__arrow" aria-hidden="true">↓</span></a></li>
+            <li class="toc__item"><a class="toc__link" href="#how"><span class="toc__num">03</span><span><span class="toc__name">How it works</span><span class="toc__what">Data model, alerts and bookings.</span></span><span class="toc__arrow" aria-hidden="true">↓</span></a></li>
+            <li class="toc__item"><a class="toc__link" href="#privacy"><span class="toc__num">04</span><span><span class="toc__name">Data and privacy</span><span class="toc__what">What is stored, where, and for whom.</span></span><span class="toc__arrow" aria-hidden="true">↓</span></a></li>
+            <li class="toc__item"><a class="toc__link" href="#status"><span class="toc__num">05</span><span><span class="toc__name">Status</span><span class="toc__what">What works and what is missing.</span></span><span class="toc__arrow" aria-hidden="true">↓</span></a></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 1 Abstract -->
+      <section class="section" id="abstract" aria-labelledby="abstract-heading">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="abstract-heading">Abstract</h2>
+          </div>
+          <div class="abstract">
+            <h3>Problem</h3>
+            <p>An ambulance or a civil-protection vehicle carries hundreds of articles in dozens of compartments, many with an expiry date. In volunteer units of the Rettungsdienst and Katastrophenschutz the stock is often checked on paper lists: expired or missing items are found late, and nobody can see who changed what.</p>
+            <h3>Approach</h3>
+            <p>Fahrzeugcheck models a vehicle as zones and compartments and records every article lot with its quantity and expiry date. The app flags expired, soon-expiring and missing items, guides a check round compartment by compartment, and records every change as a booking with an audit history. A 3D view of the vehicle shows where each compartment is.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 Open the tool -->
+      <section class="section" id="zugang" aria-labelledby="zugang-heading">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="zugang-heading">Open the tool</h2>
+          </div>
+          <div class="prose" style="margin-bottom:1.25rem">
+            <p>The prototype is open to approved accounts. Sign in with your JAR Corporate account and request access; an administrator decides each request.</p>
+          </div>
+
+          <div class="session-bar" id="session" hidden>
+            <span class="who" id="session-label"></span>
+            <button type="button" class="btn-text" id="sign-out">Sign out</button>
+          </div>
+          <p class="status-line" id="app-status" role="status" aria-live="polite">Checking sign-in…</p>
+
+          <!-- State 1: signed out -->
+          <div class="panel gate" id="signin" hidden>
+            <h3>Sign in</h3>
+            <p>Use the email and password of your JAR Corporate account.</p>
+            <form id="signin-form" novalidate>
+              <div class="field">
+                <label for="signin-email">Email</label>
+                <input id="signin-email" name="email" type="email" autocomplete="username" required spellcheck="false" maxlength="254">
+              </div>
+              <div class="field">
+                <label for="signin-password">Password</label>
+                <input id="signin-password" name="password" type="password" autocomplete="current-password" required maxlength="72">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="signin-submit">Sign in</button>
+              </div>
+            </form>
+            <p class="msg" id="signin-msg" role="alert" aria-live="assertive"></p>
+            <p class="form-links">
+              <a href="https://jar-medical.tech/corporate/#register">Create an account ↗</a>
+              <a href="https://jar-medical.tech/corporate/#forgot">Forgot password ↗</a>
+            </p>
+          </div>
+
+          <!-- State 2: signed in, no access -->
+          <div class="panel gate" id="request" hidden>
+            <h3>Access to Fahrzeugcheck</h3>
+            <p>Your account does not have access to this project yet.</p>
+            <p class="req-status" id="request-status" hidden></p>
+            <form id="request-form" novalidate hidden>
+              <div class="field">
+                <label for="request-message">Message to the team (optional)</label>
+                <textarea id="request-message" name="message" maxlength="500" aria-describedby="request-count"></textarea>
+                <span class="hint" id="request-count" aria-live="polite">0 / 500</span>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="request-submit">Request access</button>
+              </div>
+            </form>
+            <p class="msg" id="request-msg" role="status" aria-live="polite"></p>
+            <div class="form-actions" id="gate-retry-row" hidden>
+              <button type="button" class="btn btn-ghost" id="gate-retry">Try again</button>
+            </div>
+          </div>
+
+          <!-- State 3: access -->
+          <div class="panel gate open-app" id="open-app" hidden>
+            <h3>You have access</h3>
+            <p>The app opens in this tab and uses the account you signed in with here.</p>
+            <div class="form-actions">
+              <a class="btn btn-lg" id="open-app-link" href="app/">Open Fahrzeugcheck →</a>
+            </div>
+            <p class="muted small open-app__note">The app interface is in German.</p>
+          </div>
+
+          <!-- State 4: admin -->
+          <section class="admin" id="admin" hidden aria-labelledby="admin-heading">
+            <div class="sub-head">
+              <h3 id="admin-heading">Access management</h3>
+              <span class="badge" id="admin-demo" hidden>Demo data</span>
+            </div>
+            <p class="msg" id="admin-msg" role="status" aria-live="polite"></p>
+            <div class="admin-cols">
+              <div>
+                <div class="tasks-head">
+                  <h4 class="minor-head">Requests</h4>
+                  <button type="button" class="btn-text" id="admin-refresh">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <caption class="visually-hidden">Access requests, pending first</caption>
+                    <thead><tr><th scope="col">Requested</th><th scope="col">Person</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+                    <tbody id="req-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <div class="tasks-head"><h4 class="minor-head" id="members-heading">Members</h4></div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <caption class="visually-hidden">Members with access</caption>
+                    <thead><tr><th scope="col">Granted</th><th scope="col">Person</th><th scope="col">Organisation</th><th scope="col">Action</th></tr></thead>
+                    <tbody id="member-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 3 How it works -->
+      <section class="section" id="how" aria-labelledby="how-heading">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="how-heading">How it works</h2>
+          </div>
+          <div class="prose prose-steps">
+            <h3>Data model</h3>
+            <p>A vehicle is divided into zones (inside left, inside right, rear). Each zone holds compartments, and each compartment holds placements: a lot of an article with its quantity and expiry date. The same article can sit in several compartments and in several lots.</p>
+            <h3>Alerts and check rounds</h3>
+            <p>The app lists every placement that is expired or expires soon, and every article that is missing. For a check round, the check list goes through the compartments one by one; each can be confirmed, corrected or marked empty.</p>
+            <h3>Bookings</h3>
+            <p>Stock never changes silently. Each change is a booking, kept in an audit history:</p>
+          </div>
+          <div class="table-wrap booking-table">
+            <table class="data-table">
+              <caption class="visually-hidden">Booking actions</caption>
+              <thead><tr><th scope="col">Action</th><th scope="col">Effect</th></tr></thead>
+              <tbody>
+                <tr><td>Consume</td><td>Reduces the quantity of a lot after use.</td></tr>
+                <tr><td>Receive new lot</td><td>Adds a lot with its own quantity and expiry date.</td></tr>
+                <tr><td>Replace</td><td>Removes an expired or damaged lot and adds its replacement in one step.</td></tr>
+                <tr><td>Move</td><td>Moves a quantity to another compartment.</td></tr>
+                <tr><td>Correct</td><td>Fixes a wrong record, with a reason.</td></tr>
+                <tr><td>Confirm count</td><td>Sets the quantity that was physically counted, with a note.</td></tr>
+                <tr><td>Mark compartment empty</td><td>Records that a compartment holds nothing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="prose prose-steps">
+            <p>Each vehicle's stock carries a revision number. A booking states the revision it was based on; if someone else booked in the meantime, the booking is refused as a conflict instead of overwriting the other change.</p>
+            <h3>Profiles</h3>
+            <p>Two shared data profiles exist: <em>demo</em>, a vehicle with sample stock, and <em>test</em>, an empty vehicle to fill in. Everyone with access works on the same two profiles and sees each other's bookings.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Data and privacy -->
+      <section class="section" id="privacy" aria-labelledby="privacy-heading">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="privacy-heading">Data and privacy</h2>
+          </div>
+          <div class="prose">
+            <p>The hosted prototype holds demo and test data only. It is stored in the JAR Corporate Supabase project in the EU (Frankfurt) and is reachable only for accounts that an administrator approved for this project.</p>
+            <p class="note"><strong>Never enter real patient or personal data.</strong> Article names, lots and quantities are all the tool needs.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 Status -->
+      <section class="section" id="status" aria-labelledby="status-heading">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="status-heading">Status</h2>
+          </div>
+          <dl class="facts facts-wide">
+            <div><dt>Stage</dt><dd>Prototype, tested with demo and test data</dd></div>
+            <div><dt>Works</dt><dd>Zones, compartments and lots; alerts for expired, expiring and missing items; check list; all booking actions with audit history and revision check; 3D vehicle view; demo and test profile</dd></div>
+            <div><dt>Not yet</dt><dd>No photo upload, no real vehicles, no reminders</dd></div>
+          </dl>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <a class="brand" href="../../" aria-label="JAR Research, home">
+        <img class="brand-mark" src="../../assets/mark.svg" alt="" width="28" height="28">
+        <span class="brand-word" aria-hidden="true">JAR research</span>
+      </a>
+      <ul>
+        <li><a href="https://jar-medical.tech/impressum.html">Impressum</a></li>
+        <li><a href="https://jar-medical.tech/datenschutz.html">Datenschutz</a></li>
+        <li><a href="https://jar-medical.tech/">jar-medical.tech</a></li>
+      </ul>
+      <p class="footer-note">© 2026 JAR medical</p>
+    </div>
+  </footer>
+
+  <noscript><p class="wrap muted small">Sign-in needs JavaScript. The description above works without it.</p></noscript>
+  <script type="module" src="../../js/fahrzeugcheck/page.js"></script>
+  <script type="module" src="../../js/achse.js"></script>
+</body>
+</html>

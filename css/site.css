@@ -400,6 +400,16 @@ code {
 .admin .confirm-q { font-size: 0.88rem; color: var(--red); }
 .admin .empty-row td { color: var(--ink-faint); font-size: 0.92rem; }
 
+/* project page: prose with sub-heads, open-the-app panel, booking table */
+.prose-steps h3 { font-size: 1.05rem; margin: 1.1rem 0 0.25rem; }
+.prose-steps h3:first-child { margin-top: 0; }
+.booking-table { max-width: var(--text); margin: 0.8rem 0 1rem; }
+.booking-table td:first-child { white-space: nowrap; font-weight: 500; }
+.btn-lg { min-height: 48px; padding: 0 1.5rem; font-size: 1.05rem; }
+.open-app { border-color: var(--accent); }
+.open-app__note { margin-top: 0.7rem; }
+.facts-wide { max-width: var(--text); }
+
 /* join */
 .join-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem; }
 .join-intro h3 { font-size: 1.05rem; margin-bottom: 0.3rem; }
@@ -492,6 +502,7 @@ code {
   .task-table .t-route { grid-column: 1 / -1; grid-row: 3; white-space: normal; }
   .admin .actions { margin-top: 0.4rem; }
   .admin td:nth-child(2) { min-width: 0; }
+  .booking-table td:first-child { white-space: normal; }
 
   .steps > li { grid-template-columns: 1.75rem minmax(0, 1fr); }
   .result { grid-template-columns: 2.25rem minmax(0, 1fr); }

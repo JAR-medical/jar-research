@@ -1,47 +1,17 @@
 // BB(6) project page: results list, copy button, and the access-controlled
 // live dashboard (sign-in → access check → request access | dashboard [+ admin]).
 //
-// The Supabase client is imported dynamically so that a failure to load it
-// never breaks the public parts of the page (results, guide, copy button).
+// Sign-in, access requests and the admin panel come from the shared access
+// gate (js/access/gate.js); this file only adds what access unlocks here.
 import { demoMode } from "../config.js";
-import { $, el, clear, str, arr, obj, toDate, stamp, fetchJson, safeHref } from "../dom.js";
+import { $, el, clear, str, arr, obj, toDate, fetchJson, safeHref } from "../dom.js";
 import { errorMessage } from "../errors.js";
 import { createDashboard, normalise, isEmpty, rebase } from "./dashboard.js";
-import { createAdmin } from "./admin.js";
+import { createAccessGate } from "../access/gate.js";
+import { fakeAdminAdapter } from "../access/adapters.js";
 
 const PROJECT = "bb6";
 const POLL_MS = 30_000;
-const MESSAGE_MAX = 500;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const ui = {
-  status: $("app-status"),
-  session: $("session"),
-  sessionLabel: $("session-label"),
-  signOut: $("sign-out"),
-  signin: $("signin"),
-  signinForm: $("signin-form"),
-  signinEmail: $("signin-email"),
-  signinPassword: $("signin-password"),
-  signinSubmit: $("signin-submit"),
-  signinMsg: $("signin-msg"),
-  request: $("request"),
-  requestStatus: $("request-status"),
-  requestForm: $("request-form"),
-  requestMessage: $("request-message"),
-  requestCount: $("request-count"),
-  requestSubmit: $("request-submit"),
-  requestMsg: $("request-msg"),
-  retryRow: $("gate-retry-row"),
-  retry: $("gate-retry"),
-};
-
-const setText = (node, text, kind) => {
-  node.textContent = text || "";
-  node.classList.toggle("is-error", kind === "error");
-  node.classList.toggle("is-ok", kind === "ok");
-};
-const setStatus = (text) => { ui.status.textContent = text || ""; };
 
 /* ====================================================================== */
 /* Results (public)                                                        */
@@ -143,59 +113,42 @@ function wireCopy() {
 }
 
 /* ====================================================================== */
-/* Dashboard gate                                                          */
+/* Dashboard behind the shared access gate                                 */
 /* ====================================================================== */
 
-let sb = null;
-const gate = { key: undefined, user: null, token: 0, timer: null, loading: false, access: false };
 const mode = demoMode();
+const snap = { timer: null, loading: false };
 const dashboard = createDashboard({ onRetry: () => (mode ? loadDemo() : loadSnapshot()) });
-// Created once per page; in demo mode it runs on fake data instead of Supabase RPCs.
-const admin = mode === "admin"
-  ? createAdmin({ demo: true, describeError: errorMessage, adapter: fakeAdapter() })
-  : createAdmin({
-  demo: false,
-  describeError: errorMessage,
-  adapter: {
-    async overview() {
-      const { data, error } = await sb.rpc("research_admin_overview", { p_project: PROJECT });
-      if (error) throw error;
-      return data;
-    },
-    async decide(id, decision) {
-      const { error } = await sb.rpc("research_decide_request", { p_request_id: id, p_decision: decision });
-      if (error) throw error;
-    },
-    async revoke(userId) {
-      const { error } = await sb.rpc("research_revoke_access", { p_user_id: userId, p_project: PROJECT });
-      if (error) throw error;
-    },
+const gate = createAccessGate({
+  project: PROJECT,
+  onAccess: () => {
+    dashboard.show(true);
+    startPolling();
+  },
+  onReset: () => {
+    stopPolling();
+    dashboard.clearData();
+    dashboard.status(null);
+    dashboard.show(false);
   },
 });
 
-function hidePanels() {
-  ui.signin.hidden = true;
-  ui.request.hidden = true;
-  ui.session.hidden = true;
-  dashboard.show(false);
-  admin.hide();
-}
-
 function stopPolling() {
-  if (gate.timer) clearInterval(gate.timer);
-  gate.timer = null;
+  if (snap.timer) clearInterval(snap.timer);
+  snap.timer = null;
 }
 
 function startPolling() {
   stopPolling();
   loadSnapshot();
-  gate.timer = setInterval(loadSnapshot, POLL_MS);
+  snap.timer = setInterval(loadSnapshot, POLL_MS);
 }
 
 async function loadSnapshot() {
-  if (!sb || !gate.user || !gate.access || gate.loading) return;
-  gate.loading = true;
-  const my = gate.token;
+  const sb = gate.client();
+  if (!sb || !gate.hasAccess() || snap.loading) return;
+  snap.loading = true;
+  const my = gate.token();
   if (!dashboard.hasData) dashboard.status("loading", "Loading snapshot…");
   try {
     const { data, error } = await sb
@@ -203,7 +156,7 @@ async function loadSnapshot() {
       .select("data,updated_at")
       .eq("project_id", PROJECT)
       .maybeSingle();
-    if (my !== gate.token) return;
+    if (my !== gate.token()) return;
     if (error) throw error;
     const d = data ? normalise(data.data) : null;
     if (!d || isEmpty(d)) {
@@ -214,7 +167,7 @@ async function loadSnapshot() {
     if (!d.generatedAt) d.generatedAt = toDate(data.updated_at);
     dashboard.setData(d);
   } catch (err) {
-    if (my !== gate.token) return;
+    if (my !== gate.token()) return;
     const m = errorMessage(err, "The dashboard");
     if (dashboard.hasData) {
       dashboard.status("error", `Refresh failed: ${m} Showing the last snapshot; retrying every 30 s.`, true);
@@ -223,299 +176,21 @@ async function loadSnapshot() {
       dashboard.status("error", `Could not load the dashboard. ${m}`, true);
     }
   } finally {
-    gate.loading = false;
+    snap.loading = false;
   }
-}
-
-function showSignedOut() {
-  hidePanels();
-  ui.signin.hidden = false;
-  ui.signinEmail.disabled = false;
-  ui.signinPassword.disabled = false;
-  ui.signinSubmit.disabled = false;
-}
-
-function showGateError(text) {
-  ui.request.hidden = false;
-  ui.requestStatus.hidden = true;
-  ui.requestForm.hidden = true;
-  setText(ui.requestMsg, text, "error");
-  ui.retryRow.hidden = false;
-}
-
-async function checkAccess() {
-  const my = gate.token;
-  ui.retryRow.hidden = true;
-  setText(ui.requestMsg, "");
-  setStatus("Checking access…");
-  let access = false;
-  let isAdmin = false;
-  try {
-    const [a, ad] = await Promise.all([
-      sb.rpc("research_has_access", { p_project: PROJECT }),
-      sb.rpc("is_admin").then((r) => r, (e) => ({ error: e })),
-    ]);
-    if (my !== gate.token) return;
-    if (a.error) throw a.error;
-    access = a.data === true;
-    isAdmin = !ad.error && ad.data === true;
-  } catch (err) {
-    if (my !== gate.token) return;
-    setStatus("");
-    showGateError(`Could not check your access. ${errorMessage(err, "Access control")}`);
-    return;
-  }
-  setStatus("");
-  gate.access = access;
-  if (access) {
-    ui.request.hidden = true;
-    dashboard.show(true);
-    startPolling();
-  } else {
-    await loadOwnRequest();
-  }
-  if (my === gate.token && isAdmin) admin.show();
-}
-
-async function loadOwnRequest(note) {
-  const my = gate.token;
-  ui.request.hidden = false;
-  ui.retryRow.hidden = true;
-  ui.requestForm.hidden = true;
-  ui.requestStatus.hidden = false;
-  ui.requestStatus.className = "req-status";
-  ui.requestStatus.textContent = "Loading your request status…";
-  try {
-    const { data, error } = await sb
-      .from("research_access_requests")
-      .select("id,status,created_at,decided_at")
-      .eq("project_id", PROJECT)
-      .order("created_at", { ascending: false })
-      .limit(1);
-    if (my !== gate.token) return;
-    if (error) throw error;
-    const r = arr(data)[0] ? obj(arr(data)[0]) : null;
-    const status = r ? str(r.status) : "";
-    const created = r ? toDate(r.created_at) : null;
-    const decided = r ? toDate(r.decided_at) : null;
-    if (!r) {
-      ui.requestStatus.hidden = true;
-      ui.requestForm.hidden = false;
-    } else if (status === "pending") {
-      ui.requestStatus.classList.add("is-pending");
-      ui.requestStatus.textContent = `Request pending since ${stamp(created)}. An administrator will decide it; reload this page later.`;
-    } else if (status === "rejected") {
-      ui.requestStatus.classList.add("is-rejected");
-      ui.requestStatus.textContent = `Your request of ${stamp(created)} was rejected${decided ? ` on ${stamp(decided)}` : ""}. You can send a new request with more context.`;
-      ui.requestForm.hidden = false;
-    } else {
-      // Approved earlier but no access now (revoked), or an unknown status.
-      ui.requestStatus.textContent = status === "approved"
-        ? `Your request of ${stamp(created)} was approved, but access is no longer active. You can request access again.`
-        : "Your last request has an unknown status. You can send a new request.";
-      ui.requestForm.hidden = false;
-    }
-    setText(ui.requestMsg, note ? note.text : "", note ? note.kind : null);
-  } catch (err) {
-    if (my !== gate.token) return;
-    ui.requestStatus.hidden = true;
-    showGateError(`Could not load your request status. ${errorMessage(err, "Access requests")}`);
-  }
-}
-
-function updateCount() {
-  const n = ui.requestMessage.value.length;
-  ui.requestCount.textContent = `${n} / ${MESSAGE_MAX}`;
-  ui.requestCount.classList.toggle("is-over", n > MESSAGE_MAX);
-}
-
-function wireRequest() {
-  ui.requestMessage.addEventListener("input", updateCount);
-  ui.requestForm.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    if (!sb || !gate.user) return;
-    const message = ui.requestMessage.value.trim();
-    if (message.length > MESSAGE_MAX) {
-      setText(ui.requestMsg, `The message is too long (max. ${MESSAGE_MAX} characters).`, "error");
-      ui.requestMessage.focus();
-      return;
-    }
-    const my = gate.token;
-    ui.requestSubmit.disabled = true;
-    setText(ui.requestMsg, "Sending request…");
-    try {
-      const { error } = await sb.rpc("research_request_access", { p_project: PROJECT, p_message: message || null });
-      if (my !== gate.token) return;
-      if (error) throw error;
-      ui.requestMessage.value = "";
-      updateCount();
-      await loadOwnRequest({ text: "Request sent.", kind: "ok" });
-    } catch (err) {
-      if (my !== gate.token) return;
-      setText(ui.requestMsg, `Could not send the request. ${errorMessage(err, "Access requests")}`, "error");
-    } finally {
-      ui.requestSubmit.disabled = false;
-    }
-  });
-  ui.retry.addEventListener("click", () => { if (gate.user) checkAccess(); });
-}
-
-/** Central transition: called with the current user (or null) whenever the session may have changed. */
-function onSession(user) {
-  const key = user ? str(user.id) : "anon";
-  if (key === gate.key) return; // token refresh or duplicate event: nothing to do
-  gate.key = key;
-  gate.user = user || null;
-  gate.access = false;
-  gate.token += 1;
-  stopPolling();
-  dashboard.clearData();
-  dashboard.status(null);
-  hidePanels();
-  if (!user) {
-    setStatus("");
-    showSignedOut();
-    return;
-  }
-  ui.session.hidden = false;
-  ui.signOut.hidden = false;
-  ui.sessionLabel.textContent = user.email ? `Signed in as ${user.email}` : "Signed in";
-  checkAccess();
-}
-
-function wireSignin() {
-  ui.signinForm.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    if (!sb) return;
-    const email = ui.signinEmail.value.trim();
-    const password = ui.signinPassword.value;
-    if (!EMAIL_RE.test(email)) {
-      setText(ui.signinMsg, "Enter a valid email address.", "error");
-      ui.signinEmail.focus();
-      return;
-    }
-    if (!password) {
-      setText(ui.signinMsg, "Enter your password.", "error");
-      ui.signinPassword.focus();
-      return;
-    }
-    ui.signinSubmit.disabled = true;
-    setText(ui.signinMsg, "Signing in…");
-    try {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        setText(ui.signinMsg, errorMessage(error, "Sign-in"), "error");
-        ui.signinPassword.focus();
-        return;
-      }
-      ui.signinPassword.value = "";
-      setText(ui.signinMsg, "");
-      onSession(data && data.user ? data.user : null);
-    } catch (err) {
-      setText(ui.signinMsg, errorMessage(err, "Sign-in"), "error");
-    } finally {
-      ui.signinSubmit.disabled = false;
-    }
-  });
-
-  ui.signOut.addEventListener("click", async () => {
-    if (!sb) return;
-    ui.signOut.disabled = true;
-    try {
-      // Local scope: ends the session on this site only, not on jar-medical.tech.
-      const { error } = await sb.auth.signOut({ scope: "local" });
-      setStatus(error ? `Signed out on this device (${errorMessage(error, "Sign-out")})` : "Signed out.");
-    } catch (err) {
-      setStatus(`Signed out on this device (${errorMessage(err, "Sign-out")})`);
-    } finally {
-      ui.signOut.disabled = false;
-    }
-    onSession(null);
-  });
-}
-
-function disableSignin(message) {
-  hidePanels();
-  ui.signin.hidden = false;
-  ui.signinEmail.disabled = true;
-  ui.signinPassword.disabled = true;
-  ui.signinSubmit.disabled = true;
-  setText(ui.signinMsg, message, "error");
-  setStatus("");
 }
 
 async function initAuth() {
-  wireSignin();
-  wireRequest();
-  let getClient;
-  try {
-    ({ getClient } = await import("../supabase.js"));
-  } catch {
-    disableSignin("Could not load the sign-in library. Reload the page to try again.");
-    return;
-  }
-  try {
-    sb = getClient();
-  } catch {
-    disableSignin("Sign-in is not configured on this site.");
-    return;
-  }
-  sb.auth.onAuthStateChange((_event, session) => {
-    // Deferred: supabase-js advises against awaiting other client calls inside this callback.
-    setTimeout(() => onSession(session && session.user ? session.user : null), 0);
-  });
-  try {
-    const { data, error } = await sb.auth.getSession();
-    if (error) throw error;
-    onSession(data && data.session ? data.session.user : null);
-  } catch (err) {
-    onSession(null);
-    setText(ui.signinMsg, `Could not restore your session. ${errorMessage(err, "Sign-in")}`, "error");
-  }
+  await gate.start();
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && gate.user && gate.access) loadSnapshot();
+    if (document.visibilityState === "visible" && gate.hasAccess()) loadSnapshot();
   });
-  window.addEventListener("focus", () => { if (gate.user && gate.access) loadSnapshot(); });
+  window.addEventListener("focus", () => { if (gate.hasAccess()) loadSnapshot(); });
 }
 
 /* ====================================================================== */
 /* Local demo mode (localhost only)                                        */
 /* ====================================================================== */
-
-function fakeAdapter() {
-  const iso = (minAgo) => new Date(Date.now() - minAgo * 60_000).toISOString();
-  const db = {
-    members: [
-      { user_id: "u-1", email: "member.one@example.invalid", full_name: "Demo Member One", organization: "JAR medical", granted_at: iso(60 * 24 * 6) },
-      { user_id: "u-2", email: "member.two@example.invalid", full_name: "Demo Member Two", organization: "Example University", granted_at: iso(60 * 24 * 2) },
-      { user_id: "u-3", email: "no-name@example.invalid", full_name: "", organization: "", granted_at: iso(60 * 5) },
-    ],
-    requests: [
-      { id: "r-1", user_id: "u-4", email: "applicant.a@example.invalid", full_name: "Demo Applicant A", organization: "Example Lab", message: "I run a worker agent with spare capacity and would like to contribute to the holdout list.", status: "pending", created_at: iso(60 * 3), decided_at: null },
-      { id: "r-2", user_id: "u-5", email: "applicant.b@example.invalid", full_name: "Demo Applicant B", organization: "", message: "", status: "pending", created_at: iso(40), decided_at: null },
-      { id: "r-3", user_id: "u-2", email: "member.two@example.invalid", full_name: "Demo Member Two", organization: "Example University", message: "Interested in the Rocq side.", status: "approved", created_at: iso(60 * 24 * 3), decided_at: iso(60 * 24 * 2) },
-      { id: "r-4", user_id: "u-6", email: "applicant.c@example.invalid", full_name: "Demo Applicant C", organization: "Example Corp", message: "A very long message to check wrapping: " + "lorem ipsum ".repeat(30).trim(), status: "rejected", created_at: iso(60 * 24 * 4), decided_at: iso(60 * 24 * 3) },
-    ],
-  };
-  const wait = () => new Promise((r) => setTimeout(r, 250));
-  return {
-    async overview() { await wait(); return JSON.parse(JSON.stringify(db)); },
-    async decide(id, decision) {
-      await wait();
-      const r = db.requests.find((x) => x.id === id);
-      if (!r || r.status !== "pending") throw { code: "22023", message: "invalid-input" };
-      r.status = decision;
-      r.decided_at = new Date().toISOString();
-      if (decision === "approved" && !db.members.some((m) => m.user_id === r.user_id)) {
-        db.members.push({ user_id: r.user_id, email: r.email, full_name: r.full_name, organization: r.organization, granted_at: r.decided_at });
-      }
-    },
-    async revoke(userId) {
-      await wait();
-      db.members = db.members.filter((m) => m.user_id !== userId);
-    },
-  };
-}
 
 async function loadDemo() {
   dashboard.status("loading", "Loading demo data…");
@@ -530,18 +205,21 @@ async function loadDemo() {
 }
 
 function startDemo(mode) {
-  hidePanels();
-  ui.session.hidden = false;
-  ui.signOut.hidden = true;
-  ui.sessionLabel.textContent = mode === "admin"
-    ? "Demo mode (admin): sample data from fixture.json and fake access requests. Sign-in is skipped."
-    : "Demo mode: sample data from fixture.json. Sign-in is skipped.";
-  setStatus("");
+  gate.startDemo({
+    label: mode === "admin"
+      ? "Demo mode (admin): sample data from fixture.json and fake access requests. Sign-in is skipped."
+      : "Demo mode: sample data from fixture.json. Sign-in is skipped.",
+    adminAdapter: mode === "admin"
+      ? fakeAdminAdapter({
+        first: "I run a worker agent with spare capacity and would like to contribute to the holdout list.",
+        member: "Interested in the Rocq side.",
+      })
+      : null,
+  });
   dashboard.setDemo(true);
   dashboard.show(true);
   loadDemo();
   setInterval(() => dashboard.tick(), POLL_MS);
-  if (mode === "admin") admin.show();
 }
 
 /* ====================================================================== */
@@ -554,6 +232,6 @@ if (mode) {
   startDemo(mode);
 } else {
   initAuth().catch((err) => {
-    disableSignin(`The dashboard failed to start. ${errorMessage(err, "Sign-in")}`);
+    gate.disable(`The dashboard failed to start. ${errorMessage(err, "Sign-in")}`);
   });
 }
