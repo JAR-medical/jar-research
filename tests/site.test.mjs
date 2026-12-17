@@ -264,6 +264,14 @@ test("header and footer use the mark and the JAR research wordmark", () => {
   }
 });
 
+test("every site footer links to JAR Compute download page", () => {
+  for (const p of ["index.html", "projects/bb6/index.html", "projects/fahrzeugcheck/index.html"]) {
+    const html = readFileSync(join(ROOT, p), "utf8");
+    const footer = html.slice(html.indexOf('<footer class="site-footer">'));
+    assert.match(footer, /<a href="https:\/\/jar-medical\.tech\/get-involved\.html">JAR Compute<\/a>/, `${p}: footer JAR Compute link`);
+  }
+});
+
 /* ---------- shared access gate and the Fahrzeugcheck page ---------- */
 
 const PROJECT_PAGES = {
